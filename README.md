@@ -31,7 +31,7 @@ This repo only holds the app downloads. The source code lives elsewhere.
     <td align="center" valign="top" width="25%"><img src="screens/5-incoming-call.png" width="165" alt="An incoming call with Decline and Answer"><br><b>5. Or call</b><br>Their phone rings.</td>
     <td align="center" valign="top" width="25%"><img src="screens/6-in-call.png" width="165" alt="A running call with a timer, Mute and End call"><br><b>6. Talk freely</b><br>Both can talk at once.</td>
     <td align="center" valign="top" width="25%"><img src="screens/7-group.png" width="165" alt="A group picked for talking"><br><b>7. Groups</b><br>Up to four people.</td>
-    <td width="25%"></td>
+    <td align="center" valign="top" width="25%"><img src="screens/8-update.png" width="165" alt="A window that says a new version is out, with Later and Update"><br><b>8. Updates itself</b><br>One tap when a new version is out.</td>
   </tr>
 </table>
 
@@ -42,7 +42,10 @@ This repo only holds the app downloads. The source code lives elsewhere.
 3. Android will warn you that it doesn't normally install apps from your browser.
    Choose **Settings**, turn on **Allow from this source**, then go back and tap
    **Install**. You only have to do this once.
-4. Open TwoCans, type your name, and allow the microphone, notifications and nearby
+4. Android may also say **"Play Protect hasn't seen this app before"**, because TwoCans
+   is not in the Play Store. Tap **More details**, then **Install without scanning**, or
+   let Google scan it. Either is fine.
+5. Open TwoCans, type your name, and allow the microphone, notifications and nearby
    devices when it asks.
 
 The other person needs the app too. Both of you tap **Go on air**, and you see each
