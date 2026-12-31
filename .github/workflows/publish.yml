@@ -1,0 +1,87 @@
+name: Publish
+
+# Every TwoCans version is tested, built and signed by GitHub Actions in the app's private source repo.
+# That workflow hands the signed app over on the branch "incoming". This one checks it once more,
+# publishes it here as a release, and removes the branch again.
+on:
+  push:
+    branches: [incoming]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  # The certificate every TwoCans release is signed with. Phones refuse an update signed with anything else.
+  SIGNER_SHA256: 94c7a3ca904a75d9757b0617e9715615a5805ed18027105e59fd4d2071a6fabf
+
+jobs:
+  publish:
+    name: 🚀 Check and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read what was handed over
+        id: release
+        run: |
+          VERSION=$(sed -n 's/^VERSION=//p' incoming/release.env)
+          SHA256=$(sed -n 's/^SHA256=//p' incoming/release.env)
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || ! [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::incoming/release.env does not hold a version and a SHA-256."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Check the app
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          SHA256: ${{ steps.release.outputs.sha256 }}
+        run: |
+          APK="incoming/twocans-$VERSION.apk"
+          echo "$SHA256  $APK" | sha256sum --check --strict
+          IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+          CODE=$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$TOOLS/apksigner" verify --print-certs "$APK" | tee signer.txt
+          SIGNER=$(grep -m1 'certificate SHA-256 digest:' signer.txt | awk '{print $NF}')
+          if [ "$SIGNER" != "$SIGNER_SHA256" ]; then echo "::error::Not signed with the TwoCans key."; exit 1; fi
+          "$TOOLS/aapt2" dump badging "$APK" > badging.txt
+          grep -q "^package: name='com.twocans.app' versionCode='$CODE' versionName='$VERSION'" badging.txt || {
+            echo "::error::The app does not say it is TwoCans $VERSION."; exit 1; }
+          if grep -q 'application-debuggable' badging.txt; then echo "::error::This is a debug build."; exit 1; fi
+
+      - name: Publish the release
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          SHA256: ${{ steps.release.outputs.sha256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::TwoCans $VERSION is already published."
+            exit 1
+          fi
+          gh release create "v$VERSION" "incoming/twocans-$VERSION.apk" \
+            --target main \
+            --title "TwoCans $VERSION" \
+            --notes-file incoming/notes.md
+          {
+            echo "### 🚀 TwoCans $VERSION is published"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Download | https://github.com/${{ github.repository }}/releases/tag/v$VERSION |"
+            echo "| File | \`twocans-$VERSION.apk\`, $(du -h "incoming/twocans-$VERSION.apk" | cut -f1) |"
+            echo "| SHA-256 | \`$SHA256\` |"
+            echo "| Signed with | ✅ the TwoCans key \`${SIGNER_SHA256:0:16}…\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The app itself now lives in the release. The branch that brought it is not needed any more.
+      - name: Remove the hand-over branch
+        if: always()
+        run: git push --quiet origin --delete incoming || true

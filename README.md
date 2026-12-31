@@ -1,5 +1,8 @@
 # TwoCans
 
+[![Latest version](https://img.shields.io/github/v/release/sohanurislamshuvo/TwoCans-releases?label=latest&color=b35c00)](../../releases/latest)
+[![Publish](https://github.com/sohanurislamshuvo/TwoCans-releases/actions/workflows/publish.yml/badge.svg)](../../actions/workflows/publish.yml)
+
 A walkie-talkie and calling app for phones that are near each other. It needs no
 internet, no SIM card and no account. Phones talk to each other directly, over
 Bluetooth, the same Wi-Fi, or one phone's hotspot.
@@ -45,9 +48,11 @@ This repo only holds the app downloads. The source code lives elsewhere.
 The other person needs the app too. Both of you tap **Go on air**, and you see each
 other in the list.
 
-**Updating later:** download the new version and install it straight over the old one.
-Your pairings are kept. Do not remove the app first: a fresh install is a new phone to
-everyone else, and you would have to pair with each person again.
+**Updating later:** TwoCans tells you when a new version is out. Tap **Update**, and it
+downloads and installs it right there; your pairings are kept. You can also download the
+new version here and install it straight over the old one. Do not remove the app first: a
+fresh install is a new phone to everyone else, and you would have to pair with each person
+again. (Version 0.1.0 does not look for updates yet; install the newest one from here once.)
 
 ## Requirements
 
@@ -57,8 +62,11 @@ everyone else, and you would have to pair with each person again.
 
 ## Privacy
 
-- **No internet, no server, no account.** Nothing is sent anywhere but to the phones
-  near you. There is nobody in between who could keep a copy.
+- **No internet, no server, no account.** Talking and calls go only to the phones near
+  you. There is nobody in between who could keep a copy.
+- **The one thing that uses the internet** is the update check: once a day the app asks
+  GitHub for the newest version number. It sends nothing about you, your calls or the
+  people you talk to. You can switch it off in the app.
 - **Only the person you talk to can hear you.** Your voice is encrypted for exactly
   that person. In a group it is encrypted for each member separately. A phone that
   passes it along, or someone who records the radio, cannot open it.
@@ -71,6 +79,12 @@ everyone else, and you would have to pair with each person again.
   people and groups you paired with. It keeps no voice and no history.
 - **Off air means off.** While on air, phones nearby can see your name and number.
   Switch off air and nothing is sent.
+
+## How a version gets here
+
+Every version is tested, built and signed by GitHub Actions, and checked once more right
+here before it is published: it must be signed with the TwoCans key, and say it is the
+version it claims to be. The SHA-256 of each file is written under its release.
 
 ## Good to know
 
